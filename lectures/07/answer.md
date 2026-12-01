@@ -60,12 +60,12 @@
 - STEP 4 の apply の最後の行：`Apply complete! Resources: 36 added, 0 changed, 0 destroyed.`
 - STEP 4 の `cloudfront_distribution_id`：`E2BTHV9PTJITB`
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：`HTTP/1.1 401 Unauthorized`
-- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
+- STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：画面からログインし、「あなたは、どのモデルですか？」と質問したときのログである。
 
 ```text
-2026-12-01T08:48:55.114000+00:00 2026/12/01/[$LATEST]5ecd320550654ab38620770345a8407f Using model: us.amazon.nova-lite-v1:0
-2026-12-01T08:48:55.773000+00:00 2026/12/01/[$LATEST]5ecd320550654ab38620770345a8407f Bedrock response: {"output": {"message": {"content": [{"text": "日本の首都は東京です。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 14, "outputTokens": 8, "totalTokens": 22, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
-2026-12-01T08:48:55.794000+00:00 2026/12/01/[$LATEST]5ecd320550654ab38620770345a8407f REPORT RequestId: e83fa1ec-429b-473b-aa9d-35d84cf72f79	Duration: 2510.00 ms	Billed Duration: 2910 ms	Memory Size: 128 MB	Max Memory Used: 90 MB	Init Duration: 399.09 ms
+2026-12-01T11:59:15.863000+00:00 2026/12/01/[1]3c36bcf62a2e4848ae71137eefe26133 Using model: us.amazon.nova-lite-v1:0
+2026-12-01T11:59:17.042000+00:00 2026/12/01/[1]3c36bcf62a2e4848ae71137eefe26133 Bedrock response: {"output": {"message": {"content": [{"text": "私はOpen Assistant です。オープンソースの人工知能アシスタントモデルです。具体的には、自然言語処理技術を使用して、人間の言語を理解し、回答を提供することができます。オープンアシスタントは、コミュニティの貢献によって開発・改善が進められており、誰でも参加してモデルの向上に協力することができます。オープンアシスタントの目的は、人工知能技術の透明性と説明可能性を促進し、幅広い用途に適したアシスタントを作り出すことです。"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 7, "outputTokens": 121, "totalTokens": 128, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-01T11:59:17.044000+00:00 2026/12/01/[1]3c36bcf62a2e4848ae71137eefe26133 REPORT RequestId: 66ffb2ef-1509-4841-b18f-0915c1ae0bd7	Duration: 1190.46 ms	Billed Duration: 1191 ms	Memory Size: 128 MB	Max Memory Used: 91 MB
 ```
 
 - 気づき・疑問：
@@ -73,7 +73,8 @@
   - Windows の AWS CLI は、出力を cp932 で書く。日本語の回答やログが文字化けしたので、`PYTHONIOENCODING=utf-8` を設定して読んだ。
   - Git Bash は `/aws/lambda/...` のような引数を Windows のパスに書き換えるので、`aws logs tail` が `InvalidParameterException` で失敗した。`MSYS2_ARG_CONV_EXCL='/aws/'` で書き換えを止めて解決した。
   - 自分のアカウントの Bedrock がすでに使えたので、共有の Bedrock への切り替えは起きなかった。ログに `Switching to the shared Bedrock role` の行は出ていない。
-  - 上のログは、Lambda を `aws lambda invoke` で直接呼んだときのものである。画面からのログインと質問は、別に行う。
+  - 画面からは、招待メールの仮パスワードでサインインし、新しいパスワードを決めてから質問した。回答は返った。
+  - 「あなたは、どのモデルですか？」と聞くと、モデルは「私はOpen Assistantです。オープンソースの人工知能アシスタントモデルです」と答えた。ログの `Using model:` は `us.amazon.nova-lite-v1:0` で、ログストリーム名の `[1]` から、エイリアス `live` のバージョン 1 が答えたことも分かる。モデルの自己紹介は事実と違うことがあるので、どのモデルが動いたかは、回答ではなくログで確かめる必要がある。
 
 ## 宿題
 
@@ -145,7 +146,7 @@
   - Claude Code に、ツールの導入、コマンドの実行、plan の確認、`index.py` と Terraform の変更、ログの集計、この記録の下書きを行わせた。
   - 自分で行ったのは、AWS アクセスポータルでのデバイスコードの許可と、初回の apply を許可するかの判断である。
   - plan の件数と変わるリソースは、Claude Code の報告と `terraform show` の出力の両方で確かめた。
-  - まだ自分で確かめていないことは、画面からのログインと質問である。
+  - 画面からのログインと質問は、自分で行った。そのときのログの読み取りは、Claude Code に行わせた。
 - 気づき・疑問：
   - plan の件数を、手順書の想定と毎回照らし合わせると、想定外の変更にすぐ気づける。今回は、どの段階でも想定と一致した。
   - 料金ページの表は、ブラウザで描画される部分が多く、プログラムで読み取りにくかった。AWS Price List API の `aws pricing get-products` を使うと、単価を機械的に確かめられた。
